@@ -5,18 +5,20 @@ import typing as t
 
 import httpx
 
+BASE_URL = "https://raw.githubusercontent.com/"
 
-def download_document_from_github(url: str) -> str:
+
+def download_document_from_github(url: str, client: httpx.Client) -> str:
     """Download the raw contents of a document from a GitHub repo."""
-    base_url = "https://raw.githubusercontent.com/"
-    response = httpx.get(url=base_url + url)
+    response = client.get(url=BASE_URL + url)
     response.raise_for_status()
 
     return response.text
 
 
 def chunk_document(
-    document: str, doc_type: t.Literal["markdown", "latex"]
+    document: str,
+    doc_type: t.Literal["markdown", "latex"],
 ) -> list[dict[str, t.Any]]:
     """Chunks a document into sections and subsections, removing any comments.
 

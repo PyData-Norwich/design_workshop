@@ -1,8 +1,6 @@
 import typing as t
 from unittest.mock import MagicMock
 
-import pytest
-
 from chunking import chunk_document, download_document_from_github
 
 
@@ -91,16 +89,17 @@ def test_latex_starts_blank():
     ]
 
 
-def test_download_document(monkeypatch: pytest.MonkeyPatch):
+def test_download_document():
     doc_text = "# Hello\n\nWorld\n"
 
-    def fake_get(url: str) -> t.Any:  # noqa: ARG001
-        mock_response = MagicMock()
-        mock_response.raise_for_status.return_value = None
-        mock_response.text = doc_text
-        return mock_response
+    class MockClient:
+        def get(self) -> t.Any:
+            mock_response = MagicMock()
+            mock_response.raise_for_status.return_value = None
+            mock_response.text = doc_text
+            return mock_response
 
-    monkeypatch.setattr("httpx.get", fake_get)
-    raw_doc = download_document_from_github("test")
+    mock_client = MockClient()
+    raw_doc = download_document_from_github("test", mock_client)
 
     assert raw_doc == doc_text
